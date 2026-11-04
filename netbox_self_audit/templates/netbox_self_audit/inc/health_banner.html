@@ -1,4 +1,5 @@
 {% load self_audit_tags %}
+<div class="mb-2"><span class="badge text-bg-secondary fw-normal"><i class="mdi mdi-tag-outline"></i> {% plugin_version %}</span></div>
 {% if health_ok is not None and not health_ok %}
 <div class="alert alert-danger mb-3" role="alert">
   <strong>{{ "health.title"|tr:lang }}</strong> {{ health_message }}
