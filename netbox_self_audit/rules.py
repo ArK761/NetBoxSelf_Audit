@@ -22,7 +22,7 @@ CREATE = "__create__"
 DELETE = "__delete__"
 EVENTS = (CREATE, DELETE)
 
-# Apps whose object types can be watched.
+# Core apps listed first in the object type picker; all other installed apps (plugins) are added after them.
 WATCH_APPS = ("dcim", "ipam", "tenancy", "virtualization", "circuits", "wireless", "vpn", "extras")
 SKIP_FIELDS = {"id", "created", "last_updated", "custom_field_data"}
 MAX_CHANGES = 20000  # safety limit for very long periods
@@ -61,7 +61,10 @@ def watchable_types() -> list[tuple[str, list[tuple[str, str]]]]:
     from django.apps import apps
 
     groups = []
-    for app_label in WATCH_APPS:
+    # Core NetBox apps first, then every other installed app (plugins included) that has a changelog.
+    labels = [label for label in WATCH_APPS if apps.is_installed(label) or label in {c.label for c in apps.get_app_configs()}]
+    labels += sorted(config.label for config in apps.get_app_configs() if config.label not in WATCH_APPS and config.label != "netbox_self_audit")
+    for app_label in labels:
         try:
             config = apps.get_app_config(app_label)
         except LookupError:
