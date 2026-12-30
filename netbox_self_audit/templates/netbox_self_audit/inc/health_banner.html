@@ -1,5 +1,19 @@
 {% load self_audit_tags %}
-<div class="mb-2"><span class="badge text-bg-secondary fw-normal"><i class="mdi mdi-tag-outline"></i> {% plugin_version %}</span></div>
+{% install_info as install %}
+<div class="text-end mb-2">
+  <span class="badge text-bg-info">NetBoxSelf Audit v{{ install.version }}{% if install.commit %} &middot; {{ install.commit }}{% endif %}</span>
+  <div class="small text-muted mt-1">{{ install.path }}</div>
+  <code class="small user-select-all">{{ install.line }}</code>
+  {% if install.status == "wrong" %}
+  <div class="small text-danger">{{ "install.wrong"|tr:lang }}
+    {% for item in install.found %}<br><code>{{ item }}</code>{% endfor %}
+  </div>
+  {% elif install.status == "unreadable" %}
+  <div class="small text-warning">{{ "install.unreadable"|tr:lang }}</div>
+  {% else %}
+  <div class="small text-success">{{ "install.ok"|tr:lang }}</div>
+  {% endif %}
+</div>
 {% if health_ok is not None and not health_ok %}
 <div class="alert alert-danger mb-3" role="alert">
   <strong>{{ "health.title"|tr:lang }}</strong> {{ health_message }}
