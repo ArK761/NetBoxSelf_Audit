@@ -2,18 +2,24 @@
 {% install_info as install %}
 <div class="text-end mb-2">
   <span class="badge text-bg-info">NetBoxSelf Audit v{{ install.version }}{% if install.commit %} &middot; {{ install.commit }}{% endif %}</span>
-  <div class="small text-muted mt-1">{{ install.path }}</div>
-  <code class="small user-select-all">{{ install.line }}</code>
-  {% if install.status == "wrong" %}
-  <div class="small text-danger">{{ "install.wrong"|tr:lang }}
-    {% for item in install.found %}<br><code>{{ item }}</code>{% endfor %}
-  </div>
-  {% elif install.status == "unreadable" %}
-  <div class="small text-warning">{{ "install.unreadable"|tr:lang }}</div>
-  {% else %}
-  <div class="small text-success">{{ "install.ok"|tr:lang }}</div>
-  {% endif %}
 </div>
+{% if install.status == "ok" %}
+<div class="border border-success rounded p-3 mb-3">
+  <div class="text-success fw-bold">&#10004; {{ "install.ok"|tr:lang }}</div>
+  <div class="small mt-1">{{ install.path }}:</div>
+  <code class="text-success user-select-all">{{ install.line }}</code>
+</div>
+{% else %}
+<div class="border border-danger rounded p-3 mb-3">
+  <h4 class="text-danger">&#10008; {% if install.status == "unreadable" %}{{ "install.unreadable"|tr:lang }}{% elif install.found %}{{ "install.wrong"|tr:lang }}{% else %}{{ "install.missing"|tr:lang }}{% endif %}</h4>
+  {% if install.found %}
+  <div>{% trf "install.now" lang path=install.path %}</div>
+  {% for item in install.found %}<div><code class="text-danger fw-bold">{{ item }}</code></div>{% endfor %}
+  {% endif %}
+  <div class="mt-2">{% trf "install.must" lang path=install.path %}</div>
+  <code class="text-success fw-bold user-select-all">{{ install.line }}</code>
+</div>
+{% endif %}
 {% if health_ok is not None and not health_ok %}
 <div class="alert alert-danger mb-3" role="alert">
   <strong>{{ "health.title"|tr:lang }}</strong> {{ health_message }}

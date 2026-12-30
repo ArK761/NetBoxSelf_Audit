@@ -25,8 +25,8 @@ def _is_ours(line: str) -> bool:
 def install_info(version: str, netbox_dir: str) -> dict:
     """Everything the badge shows. status: "ok", "wrong" or "unreadable"."""
     vcs = _direct_url()
-    # The line follows the installed ref, so that upgrade.sh reinstalls exactly what runs now.
-    ref = vcs.get("requested_revision") or version
+    # Pinned to the installed commit, so that upgrade.sh reinstalls exactly what runs now.
+    ref = vcs.get("commit_id") or vcs.get("requested_revision") or version
     line = f"{DIST} @ git+{REPOSITORY}@{ref}"
     path = Path(netbox_dir).parent / "local_requirements.txt"
     found = []
